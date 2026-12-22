@@ -40,7 +40,7 @@ export function forgetView() {
                 <p id="form-message" role="alert" class="text-[13px]"></p>
                 <div class="flex justify-between w-full items-center">
                     <div class="flex justify-center gap-1">
-                    <span class="text-[12px] text-[#464744]">New To Common?</span>
+                    <span class="text-[12px] text-[#464744]">New To SOVEN?</span>
                     <a
                         href="#/register"
                         class="text-[12px] font-[600] underline underline-offset-4"

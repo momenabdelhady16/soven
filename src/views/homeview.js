@@ -10,14 +10,14 @@ export function homeView(products, cart = []) {
   const homepage = `
         <main class="py-[150px]  bg-[#F5F5F2] px-5 md:px-10 lg:px-[80px] xl:px-[150px]">
           <div class="border-b-1 border-b-gray-200 mb-12 pb-8">
-            <span class="text-[10px] text-[#777a74]">THE COMMON COLLECTION</span>
+            <span class="text-[10px] text-[#5f625c]">THE SOVEN COLLECTION</span>
             <h2 class="text-[48px] font-bold flex flex-col leading-[105%] mb-8 mt-4">
               Good things.
               <span class="text-[#666a83]">
                 For your everyday.
               </span>
             </h2>
-            <p class="text-[#777a74]">
+            <p class="text-[#5f625c]">
               Considered essentials for your home, your style, and everything in between.
               Less searching. More finding your thing.
             </p>
@@ -41,12 +41,13 @@ export function fillInCards(products, cart = []) {
           <img
             src="${product.thumbnail}"
             alt="${product.title}"
+            loading="lazy"
             class="rounded-lg h-[350px] w-full object-cover object-center"
           />
 
           <div class="px-2 py-3 flex flex-col justify-between flex-1">
             <div class="flex justify-between mb-2">
-              <span class="text-[#777a74] uppercase text-[14px]">${product.category}</span
+              <span class="text-[#5f625c] uppercase text-[14px]">${product.category}</span
               ><span class="text-[#222] font-[500] text-[14px]">$${product.price}</span>
             </div>
 
@@ -54,7 +55,7 @@ export function fillInCards(products, cart = []) {
               ${product.title}
             </h2>
 
-            <p class="text-[14px] font-[500] text-[#888a8a]">
+            <p class="text-[14px] font-[500] text-[#5f625c]">
               ${product.description}
             </p>
             <button
@@ -76,21 +77,21 @@ export function onePageProduct(product, cart = []) {
   const maxQuantity = Math.max(0, product.stock - inCart);
   const productSection = `
 <section class="pt-[150px] bg-[#F5F5F2] px-5 md:px-10 lg:px-[80px] xl:px-[150px] ">
-      <span class="text-[12px] text-[#777a74] uppercase">${product.tags}</span>
+      <span class="text-[12px] text-[#5f625c] uppercase">${product.tags}</span>
       <div class="mt-2 pt-2 pb-6 border-y-1 border-gray-300 flex gap-15 flex-col lg:flex-row">
         <img src="${product.images[0]}" alt="${product.title}" class="w-full lg:w-1/3 border-1 border-gray-300 rounded-xl bg-[#e5e5e5]">
         <div class="flex flex-col justify-between p">
           <div class="flex flex-col gap-4">
-            <span class="text-[12px] uppercase text-[#888a84]">${product.category}</span>
+            <span class="text-[12px] uppercase text-[#5f625c]">${product.category}</span>
             <h1 class="text-[36px] font-semibold leading-[110%]">${product.title}</h1>
             <span class="py-4 text-[24px]">$${product.price}</span>
             <p class="text-[#666a63] text-[18px]">${product.description}</p>
           </div>
           <form class="flex gap-3 mt-10" id="quantity-form">
             <div class="bg-gray-50 border-gray-300 border-1 text-[#444a44] w-30 md:w-36 lg:w-33 h-14 rounded-xl focus-within:outline-emerald-400 focus-within:outline-1 flex" >
-              <button type="button" id="decrease-quantity" class="cursor-pointer text-[18px] px-2">-</button>
-              <input name="quantity" type="number" id="quantity" class="w-full h-full focus:outline-0 p-2" value="1" min="1" data-max="${maxQuantity}" required />
-              <button type="button" id="increase-quantity" class="cursor-pointer text-[18px] px-2">+</button>
+              <button type="button" id="decrease-quantity" aria-label="Decrease quantity" class="cursor-pointer text-[18px] px-2">-</button>
+              <input name="quantity" type="number" id="quantity" aria-label="Quantity" class="w-full h-full focus:outline-0 p-2" value="1" min="1" data-max="${maxQuantity}" required />
+              <button type="button" id="increase-quantity" aria-label="Increase quantity" class="cursor-pointer text-[18px] px-2">+</button>
             </div>
             <button form="quantity-form" data-id = "${product.id}" ${disabled ? "disabled" : ""} class="btn-add-to-cart bg-[#111311] text-[#f5f5f5] py-4 w-full rounded-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:active:scale-100">${label}</button>
           </form>
@@ -120,7 +121,6 @@ function reviews(reviews) {
             <span class="w-8 h-8 md:w-12 md:h-12 flex text-[10px] font-semibold md:text-[16px] justify-center items-center bg-gray-400 text-gray-900 rounded-full">${letters}</span>
             <div class="text-gray-600 leading-[110%] flex flex-col justify-center">
               <p>${review.reviewerName}</p>
-              <p class="text-[14px] text-gray-400">${review.reviewerEmail}</p>
               <p class="text-[14px] text-gray-500 mt-1">${date}</p>
             </div>
           </div>
@@ -132,6 +132,7 @@ function reviews(reviews) {
     `;
   });
   return `<section class="bg-[#F5F5F2] px-8 md:px-20 py-4 flex flex-col gap-3">
+  <h2 class="text-[24px] font-semibold text-[#111311]">Reviews</h2>
   ${formatedReviews.join("")}
   </section>`;
 }

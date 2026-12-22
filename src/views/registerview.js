@@ -2,30 +2,30 @@ export function registerView() {
     return `
             <main class="w-full">
                 <section
-                class="flex justify-center items-center p-[11px] w-full h-screen box-border absolute z-[1000] lg:w-[52%]"
+                class="flex justify-center items-stretch p-[11px] w-full min-h-screen bg-[#000608] lg:bg-transparent box-border absolute z-[1000] lg:w-[52%]"
                 >
                 <div
-                    class="flex flex-col p-[24px] lg:py-[96px] gap-[48px] items-center bg-[#F5F5F2] w-full h-full box-border rounded-4xl"
+                    class="flex flex-col p-[24px] lg:py-[96px] gap-6 md:gap-[48px] items-center bg-[#F5F5F2] w-full box-border rounded-4xl"
                 >
                     <img
                     src="./assets/SOVEN_logo_nav.svg"
                     alt="logo"
                     class="w-[200px] self-start lg:hidden "
                     />
-                    <div class="w-[min(448px,80%)] flex flex-col gap-[56px]">
-                    <div class="flex flex-col gap-[40px]">
+                    <div class="w-[min(448px,80%)] flex flex-col gap-6 md:gap-[56px]">
+                    <div class="flex flex-col gap-4 md:gap-[40px]">
                         <h2
-                        class="text-[clamp(48px,10vw,85px)] md:text-[85px] leading-[100%] text-[#111311]"
+                        class="text-[40px] md:text-[85px] leading-[100%] text-[#111311]"
                         >
                         Create Account.
                         </h2>
                         <p
-                        class="text-[#777A74] w-[90%] text-[14px]"
+                        class="text-[#5f625c] w-[90%] text-[14px]"
                         >
-                        Sign up to start saving your finds and managing your cart.
+                        Sign up to start managing your cart.
                         </p>
                     </div>
-                    <form class="flex flex-col gap-7" id="register-form">
+                    <form class="flex flex-col gap-4 md:gap-7" id="register-form">
                         <div class="flex flex-col gap-2">
                         <label for="email" class="text-[#464744] text-[12px]">Email Address</label>
                         <input form="register-form" name="email" id="email" type="email" placeholder="you@example.com" class="w-full bg-white rounded-lg border-mauve-300 border-1 p-3 focus:outline-emerald-400"/>
@@ -46,7 +46,7 @@ export function registerView() {
                 </section>
                 <section class="bg-[#000608] w-full h-screen">
                 <img
-                    src="./assets/main-bg.jpeg"
+                    src="./assets/main-bg.webp"
                     alt="main background"
                     class="w-[50%] h-screen object-cover object-[70%] xl:object-[80%] 2xl:object-[100%] right-0 fixed"
                     loading="lazy"

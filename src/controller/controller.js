@@ -10,7 +10,12 @@ export async function initController({
 }) {
   model.setState(router.router(model.getState().auth.state));
   model.subscribe(async () => await refresh(model, router, view));
-  await model.initCart();
+  const onUpdateError = () => view.showToast("Couldn't update, try again");
+  try {
+    await model.initCart();
+  } catch {
+    view.showToast("Couldn't load your cart");
+  }
   const app = document.querySelector("#app");
   await refresh(model, router, view);
 
@@ -96,18 +101,25 @@ export async function initController({
       const id = e.target.closest(".btn-remove-one").dataset.id;
       const item = model.getState().cart.find((i) => i.id === Number(id));
       if (item && item.quantity <= 1) {
-        model.removeItem(id);
+        model.removeItem(id).catch(onUpdateError);
       } else {
         const quant = e.target.closest(".btn-remove-one").dataset.value;
-        model.addToCart(
-          e.target.closest(".btn-remove-one").dataset.id,
-          +quant,
-          false,
-        );
+        model
+          .addToCart(
+            e.target.closest(".btn-remove-one").dataset.id,
+            +quant,
+            false,
+          )
+          .catch(onUpdateError);
       }
     } else if (e.target.closest(".btn-remove-item")) {
       e.preventDefault();
-      model.removeItem(e.target.closest(".btn-remove-item").dataset.id);
+      model
+        .removeItem(e.target.closest(".btn-remove-item").dataset.id)
+        .catch(onUpdateError);
+    } else if (e.target.closest("#clear-cart")) {
+      e.preventDefault();
+      model.clearCart().catch(onUpdateError);
     } else if (e.target.closest("#decrease-quantity")) {
       e.preventDefault();
       const quantity = document.querySelector("#quantity");
@@ -145,7 +157,7 @@ export async function initController({
       }
     } catch {
       if (current) input.value = current.quantity;
-      view.showToast("Couldn't update, try again");
+      onUpdateError();
     }
   });
 
@@ -169,9 +181,18 @@ export async function initController({
     }
   });
 }
+let lastRenderedPage = null;
+
 async function refresh(model, router, view) {
   const state = model.getState();
   router.navigateTo(state.page);
+  const isAsyncPage =
+    state.page === "/home" ||
+    state.page.startsWith("/product/") ||
+    state.page === "/cart";
+  if (isAsyncPage && state.page !== lastRenderedPage) {
+    view.renderLoading(state.auth.state);
+  }
   try {
     if (
       state.page === "/login" ||
@@ -181,18 +202,29 @@ async function refresh(model, router, view) {
       state.page === "/notfound"
     ) {
       view.render(state.page, state.auth.state);
+      lastRenderedPage = state.page;
     } else if (state.page === "/home") {
       const data = await model.getProducts();
+      if (model.getState().page !== state.page) return;
       view.render(state.page, data, state.auth.state);
+      lastRenderedPage = state.page;
     } else if (state.page.startsWith("/product/")) {
       const data = await model.getOneProduct(state.selectedProduct);
+      if (model.getState().page !== state.page) return;
       view.render(state.page, data, state.auth.state);
+      lastRenderedPage = state.page;
     } else if (state.page === "/cart") {
       const data = await model.prepareCart();
+      if (model.getState().page !== state.page) return;
       view.render(state.page, data, state.auth.state);
+      lastRenderedPage = state.page;
     }
   } catch {
-    view.renderError(state.auth.state);
+    if (model.getState().page !== state.page) return;
+    view.renderError(
+      state.auth.state,
+      state.page === "/cart" ? "Couldn't load your cart" : undefined,
+    );
   }
 }
 

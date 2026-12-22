@@ -77,9 +77,17 @@ export async function resetPassword(email) {
 export async function logout() {
   return authService.signOutUser();
 }
+let productsCache = null;
+const productCache = new Map();
+
 export async function getProducts() {
-  const data = await productsService.getAllProducts();
-  return escapeHtml.escapeDeep(data);
+  if (productsCache) return productsCache;
+  const data = escapeHtml.escapeDeep(await productsService.getAllProducts());
+  productsCache = data;
+  data.forEach((product) => {
+    productCache.set(String(product.id), product);
+  });
+  return data;
 }
 
 export async function getCart() {
@@ -87,8 +95,11 @@ export async function getCart() {
   return cartService.getCartItems(uid);
 }
 export async function getOneProduct(id) {
-  const data = await productsService.getOneProduct(id);
-  return escapeHtml.escapeDeep(data);
+  const key = String(id);
+  if (productCache.has(key)) return productCache.get(key);
+  const data = escapeHtml.escapeDeep(await productsService.getOneProduct(id));
+  productCache.set(key, data);
+  return data;
 }
 export async function prepareCart() {
   const metadata = await state.cart;
@@ -118,15 +129,13 @@ export async function addToCart(productId, quantity = 1, add = true) {
       state.cart.find((i) => i.id === Number(productId))?.quantity ?? 0,
     );
     const added = Math.max(0, Math.min(quantity, stock - current));
-    for (let i = 0; i < added; i++) {
-      await cartService.addToCart(state.auth.user, productId, true);
+    if (added > 0) {
+      await cartService.addToCart(state.auth.user, productId, true, added);
+      await initCart();
     }
-    if (added > 0) await initCart();
     return { added, stock };
   }
-  for (let i = 0; i < quantity; i++) {
-    await cartService.addToCart(state.auth.user, productId, false);
-  }
+  await cartService.addToCart(state.auth.user, productId, false, quantity);
   await initCart();
 }
 
@@ -143,5 +152,10 @@ export async function setQuantity(productId, quantity) {
 
 export async function removeItem(productId) {
   await cartService.removeFromCart(state.auth.user, productId);
+  await initCart();
+}
+
+export async function clearCart() {
+  await cartService.clearCart(state.auth.user);
   await initCart();
 }
