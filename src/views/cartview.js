@@ -38,7 +38,7 @@ export function cartView([data, metaMap]) {
                                 </div>
                                 <span class="text-[24px]">$${total.toFixed(2)}</span>
                             </div>
-                            <button class="bg-[#111311] text-gray-50 font-semibold p-3 rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all ease-in-out">Checkout</button>
+                            <button disabled class="bg-[#111311] text-gray-50 font-semibold p-3 rounded-xl opacity-50 cursor-not-allowed transition-all ease-in-out">Checkout unavailable</button>
                         </div>
                    </div>
                 </section>
@@ -66,7 +66,7 @@ function fillInRows(data, metaMap) {
                     <span class=" my-2 text-[12px] text-gray-500">${item.category}</span>
                     <p class="text-[20px] font-500">${item.title}</p>
                     <span class="mt-2 mb-1 text-gray-500">$${item.price} each</span>
-                    <button class="w-fit text-gray-500 underline hover:cursor-pointer">Remove</button>
+                    <button type="button" data-id="${item.id}" class="btn-remove-item w-fit text-gray-500 underline hover:cursor-pointer">Remove</button>
                 </div>
             </td>
             <td>

@@ -8,6 +8,7 @@ const state = {
   page: "/",
   auth: { state: "checking", user: null },
   cart: [],
+  cartCount: 0,
   selectedProduct: "",
 };
 const listeners = new Set();
@@ -42,6 +43,10 @@ export function setState(input) {
         newState.cart = newCart.map((item) => {
           return { id: item.id, quantity: item.quantity };
         });
+        newState.cartCount = newState.cart.reduce(
+          (sum, item) => sum + Number(item.quantity),
+          0,
+        );
       }
     } else {
       if (state[key] !== input[key]) newState[key] = input[key];
@@ -58,11 +63,16 @@ export function setState(input) {
 }
 
 export async function login({ email, password }) {
-  try {
-    await authService.signInUser(email, password);
-  } catch (error) {
-    console.log(error);
-  }
+  await authService.signInUser(email, password);
+}
+export function loginAsGuest() {
+  return login({ email: "guest@a.com", password: "guest1" });
+}
+export async function register({ email, password }) {
+  await authService.createUser(email, password);
+}
+export async function resetPassword(email) {
+  await authService.sendPasswordResetEmail(email);
 }
 export async function logout() {
   return authService.signOutUser();
@@ -105,5 +115,10 @@ export async function addToCart(productId, quantity = 1, add = true) {
   } else {
     throw new Error("Not Logged");
   }
+  await initCart();
+}
+
+export async function removeItem(productId) {
+  await cartService.removeFromCart(state.auth.user, productId);
   await initCart();
 }

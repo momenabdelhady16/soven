@@ -23,13 +23,19 @@ export function render(page, data, authState) {
     hm.push(foot);
     app.innerHTML = hm.join("");
   } else if (page.startsWith("/product/")) {
-    hm.push(navbar());
+    hm.push(nav);
     hm.push(homeView.onePageProduct(data));
     hm.push(footer());
     app.innerHTML = hm.join("");
     window.scrollTo(top);
   } else if (page === "/login") {
     app.innerHTML = loginView.loginView();
+  } else if (page === "/register") {
+    app.innerHTML = registerView.registerView();
+  } else if (page === "/reset-password") {
+    app.innerHTML = forgetView.forgetView();
+  } else if (page === "/notfound") {
+    app.innerHTML = notFoundView.notFoundView();
   }
 }
 
@@ -50,7 +56,7 @@ function navbar(authState) {
                   />
                 </a>
                 <ul class="flex justify-end gap-6">
-                  <li><a href="#/cart" ><i class="fa-solid fa-basket-shopping cursor-pointer hover:scale-[1.1] transition-all ease-in-out text-[24px] "></i></a></li>
+                  <li><a href="#/cart" class="relative inline-block"><i class="fa-solid fa-basket-shopping cursor-pointer hover:scale-[1.1] transition-all ease-in-out text-[24px] "></i><span class="absolute -top-2 -right-3 min-w-5 h-5 px-1 rounded-full bg-emerald-400 text-[11px] font-bold flex items-center justify-center">${model.getState().cartCount}</span></a></li>
                   ${logIco}
                 </ul>
               </nav>

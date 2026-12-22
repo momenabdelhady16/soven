@@ -16,7 +16,7 @@ SOVEN is a single-page e-commerce application built with vanilla JavaScript. It 
 - Protected cart route (redirects guests to the login page)
 - Cart saved per user in Firestore, so it follows the user across sessions and devices
 
-The login form is pre-filled with a demo guest account for quick testing.
+Use the Log in as guest button for quick testing.
 
 ---
 

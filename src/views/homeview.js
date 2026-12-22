@@ -76,7 +76,7 @@ export function onePageProduct(product) {
           <form class="flex gap-3 mt-10" id="quantity-form">
             <div class="bg-gray-50 border-gray-300 border-1 text-[#444a44] w-30 md:w-36 lg:w-33 h-14 rounded-xl focus-within:outline-emerald-400 focus-within:outline-1 flex" >
               <button id="decrease-quantity" class="cursor-pointer text-[18px] px-2">-</button>
-              <input name="quantity" type="number" id="quantity" class="w-full h-full focus:outline-0 p-2" value = 0 />
+              <input name="quantity" type="number" id="quantity" class="w-full h-full focus:outline-0 p-2" value="1" min="1" />
               <button id="increase-quantity" class="cursor-pointer text-[18px] px-2">+</button>
             </div>
             <button form="quantity-form" data-id = "${product.id}" class="btn-add-to-cart bg-[#111311] text-[#f5f5f5] py-4 w-full rounded-xl">Add To Cart</button>
