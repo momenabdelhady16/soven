@@ -12,6 +12,15 @@ const routes = [
 export const router = (authState) => {
   const recentPath = [];
   let endPoint = location.hash.slice(1);
+  if (
+    endPoint &&
+    endPoint !== "/login" &&
+    endPoint !== "/register" &&
+    endPoint !== "/reset-password" &&
+    endPoint !== "/loading"
+  ) {
+    sessionStorage.setItem("lastPath", endPoint);
+  }
   if (authState === "checking") {
     recentPath.push("/loading");
     return { page: recentPath.join() };
@@ -19,11 +28,13 @@ export const router = (authState) => {
     recentPath.push(`/login`);
     return { page: recentPath.join() };
   } else if (authState === "logged") {
-    if (
-      endPoint === "/login" ||
-      endPoint === "/reset-password" ||
-      endPoint === "/register"
-    ) {
+    if (endPoint === "/login" || endPoint === "/register") {
+      const lastPath = sessionStorage.getItem("lastPath");
+      sessionStorage.removeItem("lastPath");
+      recentPath.push(lastPath || "/home");
+      return { page: recentPath.join() };
+    }
+    if (endPoint === "/reset-password") {
       recentPath.push(`/home`);
       return { page: recentPath.join() };
     }

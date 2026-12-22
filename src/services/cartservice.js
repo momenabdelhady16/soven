@@ -19,6 +19,16 @@ export const addToCart = async (uid, productId, add = true) => {
   );
 };
 
+export const setQuantity = async (uid, productId, quantity) => {
+  await setDoc(
+    doc(db, "users", uid, "cart", `${productId}`),
+    {
+      quantity,
+    },
+    { merge: true },
+  );
+};
+
 export const getCartItems = async (uid) => {
   const snapshot = await getDocs(collection(db, "users", uid, "cart"));
   const cartItems = snapshot.docs.map((item) => ({

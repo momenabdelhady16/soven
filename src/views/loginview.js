@@ -1,4 +1,9 @@
 export function loginView() {
+  const fromCart = sessionStorage.getItem("loginReason") === "cart";
+  if (fromCart) sessionStorage.removeItem("loginReason");
+  const notice = fromCart
+    ? `<p role="status" class="text-sm text-[#111311] bg-emerald-100 border border-emerald-300 rounded-lg px-4 py-3">Sign in to add items to your cart</p>`
+    : "";
   return `
     <main class="w-full">
       <section
@@ -25,6 +30,7 @@ export function loginView() {
               </p>
             </div>
 
+            ${notice}
             <form class="flex flex-col gap-7" id="login-form">
               <div class="flex flex-col gap-2">
                 <label for="email" class="text-[#464744] text-[12px]">Email Address</label>

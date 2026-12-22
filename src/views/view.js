@@ -5,8 +5,19 @@ import * as homeView from "./homeview.js";
 import * as loginView from "./loginview.js";
 import * as notFoundView from "./notfoundview.js";
 import * as registerView from "./registerview.js";
+import * as toastView from "./toastview.js";
 
 const app = document.querySelector("#app");
+const toastRoot = document.querySelector("#toast-root");
+let toastTimer;
+
+export function showToast(message) {
+  clearTimeout(toastTimer);
+  toastRoot.innerHTML = toastView.toastView(message);
+  toastTimer = setTimeout(() => {
+    toastRoot.innerHTML = "";
+  }, 3000);
+}
 
 export function render(page, data, authState) {
   const hm = [];
@@ -14,7 +25,7 @@ export function render(page, data, authState) {
   const foot = footer();
   if (page === "/home") {
     hm.push(nav);
-    hm.push(homeView.homeView(data));
+    hm.push(homeView.homeView(data, model.getState().cart));
     hm.push(foot);
     app.innerHTML = hm.join();
   } else if (page === "/cart") {
@@ -24,7 +35,7 @@ export function render(page, data, authState) {
     app.innerHTML = hm.join("");
   } else if (page.startsWith("/product/")) {
     hm.push(nav);
-    hm.push(homeView.onePageProduct(data));
+    hm.push(homeView.onePageProduct(data, model.getState().cart));
     hm.push(footer());
     app.innerHTML = hm.join("");
     window.scrollTo(top);
@@ -37,6 +48,14 @@ export function render(page, data, authState) {
   } else if (page === "/notfound") {
     app.innerHTML = notFoundView.notFoundView();
   }
+}
+
+export function renderError(authState) {
+  app.innerHTML = `${navbar(authState)}
+    <section class="min-h-screen py-[150px] bg-[#F5F5F2] px-5 md:px-10 lg:px-[80px] xl:px-[150px] flex flex-col items-center justify-center gap-6 text-center">
+      <h1 class="text-[48px] font-semibold text-[#111311] leading-[110%]">Couldn't load products</h1>
+      <button type="button" id="retry-load" class="bg-[#111311] text-[#f5f5f2] font-semibold px-6 py-3 rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all ease-in-out cursor-pointer">Try again</button>
+    </section>`;
 }
 
 function navbar(authState) {

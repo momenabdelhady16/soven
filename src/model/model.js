@@ -78,7 +78,8 @@ export async function logout() {
   return authService.signOutUser();
 }
 export async function getProducts() {
-  return productsService.getAllProducts();
+  const data = await productsService.getAllProducts();
+  return escapeHtml.escapeDeep(data);
 }
 
 export async function getCart() {
@@ -87,7 +88,7 @@ export async function getCart() {
 }
 export async function getOneProduct(id) {
   const data = await productsService.getOneProduct(id);
-  return data;
+  return escapeHtml.escapeDeep(data);
 }
 export async function prepareCart() {
   const metadata = await state.cart;
@@ -108,14 +109,36 @@ export async function initCart() {
 }
 
 export async function addToCart(productId, quantity = 1, add = true) {
-  if (state.auth.user) {
-    for (let i = 0; i < quantity; i++) {
-      await cartService.addToCart(state.auth.user, productId, add);
-    }
-  } else {
+  if (!state.auth.user) {
     throw new Error("Not Logged");
   }
+  if (add) {
+    const { stock } = await getOneProduct(productId);
+    const current = Number(
+      state.cart.find((i) => i.id === Number(productId))?.quantity ?? 0,
+    );
+    const added = Math.max(0, Math.min(quantity, stock - current));
+    for (let i = 0; i < added; i++) {
+      await cartService.addToCart(state.auth.user, productId, true);
+    }
+    if (added > 0) await initCart();
+    return { added, stock };
+  }
+  for (let i = 0; i < quantity; i++) {
+    await cartService.addToCart(state.auth.user, productId, false);
+  }
   await initCart();
+}
+
+export async function setQuantity(productId, quantity) {
+  if (!state.auth.user) {
+    throw new Error("Not Logged");
+  }
+  const { stock } = await getOneProduct(productId);
+  const saved = Math.min(quantity, stock);
+  await cartService.setQuantity(state.auth.user, productId, saved);
+  await initCart();
+  return { saved, stock };
 }
 
 export async function removeItem(productId) {
