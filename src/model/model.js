@@ -8,6 +8,7 @@ const state = {
   page: "/",
   auth: { state: "checking", user: null },
   cart: [],
+  cartCount: 0,
   selectedProduct: "",
 };
 const listeners = new Set();
@@ -42,6 +43,10 @@ export function setState(input) {
         newState.cart = newCart.map((item) => {
           return { id: item.id, quantity: item.quantity };
         });
+        newState.cartCount = newState.cart.reduce(
+          (sum, item) => sum + Number(item.quantity),
+          0,
+        );
       }
     } else {
       if (state[key] !== input[key]) newState[key] = input[key];
@@ -58,17 +63,31 @@ export function setState(input) {
 }
 
 export async function login({ email, password }) {
-  try {
-    await authService.signInUser(email, password);
-  } catch (error) {
-    console.log(error);
-  }
+  await authService.signInUser(email, password);
+}
+export function loginAsGuest() {
+  return login({ email: "guest@a.com", password: "guest1" });
+}
+export async function register({ email, password }) {
+  await authService.createUser(email, password);
+}
+export async function resetPassword(email) {
+  await authService.sendPasswordResetEmail(email);
 }
 export async function logout() {
   return authService.signOutUser();
 }
+let productsCache = null;
+const productCache = new Map();
+
 export async function getProducts() {
-  return productsService.getAllProducts();
+  if (productsCache) return productsCache;
+  const data = escapeHtml.escapeDeep(await productsService.getAllProducts());
+  productsCache = data;
+  data.forEach((product) => {
+    productCache.set(String(product.id), product);
+  });
+  return data;
 }
 
 export async function getCart() {
@@ -76,7 +95,10 @@ export async function getCart() {
   return cartService.getCartItems(uid);
 }
 export async function getOneProduct(id) {
-  const data = await productsService.getOneProduct(id);
+  const key = String(id);
+  if (productCache.has(key)) return productCache.get(key);
+  const data = escapeHtml.escapeDeep(await productsService.getOneProduct(id));
+  productCache.set(key, data);
   return data;
 }
 export async function prepareCart() {
@@ -98,12 +120,42 @@ export async function initCart() {
 }
 
 export async function addToCart(productId, quantity = 1, add = true) {
-  if (state.auth.user) {
-    for (let i = 0; i < quantity; i++) {
-      await cartService.addToCart(state.auth.user, productId, add);
-    }
-  } else {
+  if (!state.auth.user) {
     throw new Error("Not Logged");
   }
+  if (add) {
+    const { stock } = await getOneProduct(productId);
+    const current = Number(
+      state.cart.find((i) => i.id === Number(productId))?.quantity ?? 0,
+    );
+    const added = Math.max(0, Math.min(quantity, stock - current));
+    if (added > 0) {
+      await cartService.addToCart(state.auth.user, productId, true, added);
+      await initCart();
+    }
+    return { added, stock };
+  }
+  await cartService.addToCart(state.auth.user, productId, false, quantity);
+  await initCart();
+}
+
+export async function setQuantity(productId, quantity) {
+  if (!state.auth.user) {
+    throw new Error("Not Logged");
+  }
+  const { stock } = await getOneProduct(productId);
+  const saved = Math.min(quantity, stock);
+  await cartService.setQuantity(state.auth.user, productId, saved);
+  await initCart();
+  return { saved, stock };
+}
+
+export async function removeItem(productId) {
+  await cartService.removeFromCart(state.auth.user, productId);
+  await initCart();
+}
+
+export async function clearCart() {
+  await cartService.clearCart(state.auth.user);
   await initCart();
 }

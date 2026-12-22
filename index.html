@@ -25,8 +25,12 @@
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body class="font-[manrope]">
-    <div class="" id="app">
+    <div class="min-h-screen flex flex-col bg-[#F5F5F2]" id="app">
+      <div class="min-h-screen bg-[#F5F5F2] flex items-center justify-center" role="status" aria-label="Loading">
+        <div class="w-10 h-10 rounded-full border-4 border-gray-300 border-t-[#111311] animate-spin"></div>
+      </div>
     </div>
+    <div id="toast-root"></div>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

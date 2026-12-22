@@ -9,11 +9,21 @@ import {
   doc,
 } from "firebase/firestore";
 
-export const addToCart = async (uid, productId, add = true) => {
+export const addToCart = async (uid, productId, add = true, amount = 1) => {
   await setDoc(
     doc(db, "users", uid, "cart", `${productId}`),
     {
-      quantity: add ? increment(1) : increment(-1),
+      quantity: add ? increment(amount) : increment(-amount),
+    },
+    { merge: true },
+  );
+};
+
+export const setQuantity = async (uid, productId, quantity) => {
+  await setDoc(
+    doc(db, "users", uid, "cart", `${productId}`),
+    {
+      quantity,
     },
     { merge: true },
   );
